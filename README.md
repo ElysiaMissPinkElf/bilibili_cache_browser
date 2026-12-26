@@ -22,6 +22,7 @@ cmake --build build --config Release
 - 程序的主要功能依赖ffmpeg和ffplay的可执行文件。
 - 也可以作为缓存目录查看器。
 - 缓存目录必须保持B站默认结构，程序依赖此结构。
+![运行截图](https://github.com/ElysiaMissPinkElf/bilibili_cache_browser/blob/main/screenshot/runtime_screenshot.png)
 ### 启动
 - 程序启动时会从当前工作目录下查找、加载"font.ttf"字体文件。也可以通过-f path/to/font设定。如果没有字体会导致汉字显示异常。
 - 启动时指定-wid num和-hei num可以设定启动时的窗体尺寸。
