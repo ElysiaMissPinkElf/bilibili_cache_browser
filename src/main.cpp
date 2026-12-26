@@ -1,0 +1,95 @@
+// Mine
+#include "helper.hpp"
+#include "my_ui.hpp"
+#include "data.hpp"
+#include "process_play.h"
+#include "process_merge.h"
+#include <stdio.h>
+#include <string>
+
+// Dear ImGui
+#include "imgui_init.hpp"
+
+#include "helper_functions.hpp"
+#include <vector>
+
+// Main code
+int main(int argc, char **argv)
+{
+    // 解析传入参数
+    Helper::CliConfigs cliConfigs { 800,450,"./font.ttf" };
+    if (Helper::ParseCliArguments(cliConfigs, argc, argv))
+        return -1;
+
+    // 初始化并获取数据。
+    My_UI::UI ui { Data::GetMainData(),Data::GetLogRecord(),Data::GetVideoList() };
+
+    // IMGUI初始化，封装了不同平台。
+    ImguiInit::Init imguiInit { cliConfigs };
+    imguiInit.MainInit();
+    if (imguiInit.mainCode != 0)
+        return imguiInit.mainCode;
+
+    // 不产生、使用imgui.ini配置文件
+    ImGuiIO &imgui_io_ref = ImGui::GetIO();
+    imgui_io_ref.IniFilename = NULL;
+
+    // 加载字体文件
+    ui.LoadFontFromFile(cliConfigs.fontPath);
+
+    // Main loop
+    while (!imguiInit.GetMainloopSwitch())
+    {
+        if (imguiInit.StartFrame())
+        {
+            // My Code :
+            ui.RenderUI();
+
+            // Rendering
+            imguiInit.Rendering();
+
+            // Apply and Modify
+            // update video list from cache directory
+            Data::MainData *conf = Data::GetMainData();
+            if (conf->isRefreshDirectory)
+            {
+                std::vector<Data::VideoItem> *video_list = Data::GetVideoList();
+                video_list->clear();
+                std::vector<std::string> list = Helper::GetTargetFileDirectory(conf->cache_directory.c_str(), "entry.json");
+                for (const std::string &dir : list)
+                    video_list->emplace_back(dir);
+            }
+            // play video
+            if (ProcPlay::VideoPlayIsIdel() && conf->isSelectedItem && conf->isSetPlayPending && !(conf->isSetMergePending))
+                if (!ProcPlay::VideoPlayStart(conf->ffplay_path.c_str(), conf->selected_video_path.c_str(), conf->selected_audio_path.c_str()))
+                    Data::Log::AppendSystemEntry("播放失败！未知错误。");
+            if (conf->isSelectedItem && conf->isSetPlayPending)
+                if (!ProcPlay::VideoPlayIsAlive())
+                {
+                    Data::Log::AppendSystemEntry("视频播放完毕。\n [SYSTEM LOG] : 如播放失败请在合并后播放。经测试，版本号为7.1.4的Windows版ffplay无法正常播放。\n\n");
+                    conf->isSelectedItem = false;
+                    conf->isSetPlayPending = false;
+                }
+            // merge video
+            if (ProcMerge::VideoMergeIsIdel() && conf->isSelectedItem && conf->isSetMergePending && !(conf->isSetPlayPending))
+            {
+                std::string currentItemOutFName = (*(Data::GetVideoList()))[conf->selectedItemOffset].outputFilename;
+                if (!ProcMerge::VideoMergeStart(conf->ffmpeg_path.c_str(), conf->selected_video_path.c_str(), conf->selected_audio_path.c_str(), conf->output_directory.c_str(), currentItemOutFName.c_str()))
+                    Data::Log::AppendSystemEntry("合并失败！未知错误。");
+            }
+            if (conf->isSelectedItem && conf->isSetMergePending)
+                if (!ProcMerge::VideoMergeIsAlive())
+                {
+                    Data::Log::AppendSystemEntry("媒体文件合并完成，\n [SYSTEM LOG] : 退出代码 ： " + std::to_string(ProcMerge::VideoMergeGetLastExitCode()));
+                    conf->isSelectedItem = false;
+                    conf->isSetMergePending = false;
+                }
+        }
+    }
+    // ImGui Cleanup
+    imguiInit.Cleanup();
+
+    printf("My Cleanup\n");
+
+    return 0;
+}
