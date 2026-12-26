@@ -21,4 +21,4 @@ cmake --build build --config Release
 个人用小工具，代码水平一般，正在学习中，欢迎Issue/PR。
 
 ## 许可证
-本项目采用[MIT License](https://github.com/ElysiaMissPinkElf/bilibili_cache_browser/blob/main/LICENSE)。第三方声明见[THIRD_PARTY_LICENSE.md](https://github.com/ElysiaMissPinkElf/bilibili_cache_browser/blob/main/THIRD_PARTY_LICENSE.txt)
+本项目采用[MIT License](https://github.com/ElysiaMissPinkElf/bilibili_cache_browser/blob/main/LICENSE)。第三方声明见[THIRD_PARTY_LICENSE.txt](https://github.com/ElysiaMissPinkElf/bilibili_cache_browser/blob/main/THIRD_PARTY_LICENSE.txt)
