@@ -19,7 +19,7 @@ cmake --build build --config Release
 
 ## 使用方法
 ### 简介
-- 程序的主要功能依赖ffmpeg和ffplay的可执行文件。
+- 程序的主要功能依赖ffmpeg和ffplay的可执行文件，程序内会调用他们创建子进程完成播放、合并的任务。
 - 也可以作为缓存目录查看器。
 - 缓存目录必须保持B站默认结构，程序依赖此结构。
 ![运行截图](https://github.com/ElysiaMissPinkElf/bilibili_cache_browser/blob/main/screenshot/runtime_screenshot.png)
