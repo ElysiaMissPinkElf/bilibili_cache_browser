@@ -7,8 +7,8 @@
 
 char current_process_status = 0;
 struct subprocess_s current_process_handle;
-char cli_cat[0xFF] = { 0 };
-char cli_path_tool[512] = { 0 };
+char cli_cat[512] = { 0 };
+char cli_path_tool[0xFF] = { 0 };
 
 bool ProcPlay::VideoPlayStart(const char *const tool_path, const char *const path_video, const char *const path_audio)
 {

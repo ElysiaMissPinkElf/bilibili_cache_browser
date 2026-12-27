@@ -19,9 +19,9 @@ void My_UI::UI::Menubar(void)
             this->popupStatus = My_UI::UI::PopupType::ChangeFfmpegPath;
         if (ImGui::MenuItem("修改FFPLAY可执行文件路径", "默认为ffplay"))
             this->popupStatus = My_UI::UI::PopupType::ChangeFfplayPath;
-        if (ImGui::MenuItem("修改缓存目录(绝对路径)"))
+        if (ImGui::MenuItem("修改缓存目录"))
             this->popupStatus = My_UI::UI::PopupType::ChangeSourceDir;
-        if (ImGui::MenuItem("修改输出目录(绝对路径)"))
+        if (ImGui::MenuItem("修改输出目录"))
             this->popupStatus = My_UI::UI::PopupType::ChangeOutputDir;
         ImGui::EndMenu();
     }
@@ -39,6 +39,9 @@ void My_UI::UI::ChangeFfmpegPath(void)
     if (ImGui::BeginPopupModal("修改FFMPEG路径"))
     {
         ImGui::InputText("##change_ffmpeg_path", &this->tempInput);
+        ImGui::Separator();
+        if (ImGui::Button("填入原路径以便修改、拷贝"))
+            this->tempInput = this->data->ffmpeg_path;
         ImGui::Separator();
         if (ImGui::Button("  取  消  "))
         {
@@ -61,6 +64,9 @@ void My_UI::UI::ChangeFfplayPath(void)
     if (ImGui::BeginPopupModal("修改FFPLAY路径"))
     {
         ImGui::InputText("##change_ffplay_path", &this->tempInput);
+        ImGui::Separator();
+        if (ImGui::Button("填入原路径以便修改、拷贝"))
+            this->tempInput = this->data->ffplay_path;
         ImGui::Separator();
         if (ImGui::Button("  取  消  "))
         {
