@@ -181,7 +181,7 @@ bool CheckDuplicated(const std::vector<std::string> &ori, const std::string tar)
 }
 
 
-bool isFileReadable(const std::string &path)
+bool isFileReadable_l(const std::string &path)
 {
     std::error_code errorCode;
     if (!std::filesystem::exists(path, errorCode))
@@ -192,9 +192,10 @@ bool isFileReadable(const std::string &path)
     file.open(path, std::ios::binary | std::ios::in);
     if (!file.is_open())
         return false;
+    file.close();
     return true;
 }
-bool isDirectoryWriteable(const std::string &path)
+bool isDirectoryWriteable_l(const std::string &path)
 {
     std::error_code errorCode;
     if (!std::filesystem::exists(path, errorCode))
@@ -212,5 +213,17 @@ bool isDirectoryWriteable(const std::string &path)
         return false;
     test_file.close();
     std::filesystem::remove(testFileName, errorCode);
+    return true;
+}
+bool isDirectoryReadable_l(const std::string &path)
+{
+    std::error_code errorCode;
+    if (!std::filesystem::exists(path, errorCode))
+        return false;
+    if (!std::filesystem::is_directory(path, errorCode))
+        return false;
+    std::filesystem::directory_iterator iter(path, errorCode);
+    if (errorCode)
+        return false;
     return true;
 }

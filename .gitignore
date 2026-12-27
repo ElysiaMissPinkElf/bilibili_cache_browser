@@ -75,3 +75,4 @@ Testing/
 /resource/
 /*.cmake
 /CMakePresets.json
+/out/

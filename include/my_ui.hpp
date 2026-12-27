@@ -12,7 +12,7 @@ namespace My_UI
     private:
         enum class PopupType :short
         {
-            Wait = -1, Close = 0, ChangeSourceDir = 1, ChangeOutputDir = 2, ChangeFfmpegPath = 3, ChangeFfplayPath = 4
+            Wait = -1, Close = 0, ChangeSourceDir = 1, ChangeOutputDir = 2, ChangeFfmpegPath = 3, ChangeFfplayPath = 4, ShowHelpText
         };
 
 
@@ -36,11 +36,13 @@ namespace My_UI
         void ChangeSourceDir(void);
         void ChangeOutputDir(void);
 
+        void ShowHelpText(void);
+
         void ShowVideoList(void);
 
 
     public:
-        UI(Data::MainData *data_ptr,Data::Log *logPtr, std::vector<Data::VideoItem> *videoListPtr);
+        UI(Data::MainData *data_ptr, Data::Log *logPtr, std::vector<Data::VideoItem> *videoListPtr);
         bool LoadFontFromFile(const std::string &path)const;
         void RenderUI(void);
     };

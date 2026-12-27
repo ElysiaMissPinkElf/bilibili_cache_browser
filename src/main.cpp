@@ -13,16 +13,27 @@
 #include "helper_functions.hpp"
 #include <vector>
 
+// 切换Windows控制台代码页为65001以正确显示UTF8汉字
+#ifdef __WIN32
+#include <windows.h>
+#endif
+
 // Main code
 int main(int argc, char **argv)
 {
-    // 解析传入参数
-    Helper::CliConfigs cliConfigs { 800,450,"./font.ttf" };
-    if (Helper::ParseCliArguments(cliConfigs, argc, argv))
-        return -1;
+    // 切换Windows控制台代码页为65001以正确显示UTF8汉字
+#ifdef __WIN32
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+#endif
 
     // 初始化并获取数据。
     My_UI::UI ui { Data::GetMainData(),Data::GetLogRecord(),Data::GetVideoList() };
+
+    // 解析传入参数
+    Helper::CliConfigs cliConfigs { 800,450,"./font.ttf" };
+    if (Helper::ParseCliArguments(cliConfigs, Data::GetMainData(), argc, argv))
+        return 0;
 
     // IMGUI初始化，封装了不同平台。
     ImguiInit::Init imguiInit { cliConfigs };
@@ -49,33 +60,58 @@ int main(int argc, char **argv)
             imguiInit.Rendering();
 
             // Apply and Modify
-            // update video list from cache directory
             Data::MainData *conf = Data::GetMainData();
+            // scan cache directory
             if (conf->isRefreshDirectory)
             {
-                std::vector<Data::VideoItem> *video_list = Data::GetVideoList();
-                video_list->clear();
-                std::vector<std::string> list = Helper::GetTargetFileDirectory(conf->cache_directory.c_str(), "entry.json");
-                for (const std::string &dir : list)
-                    video_list->emplace_back(dir);
+                if (conf->cache_directory.empty() || conf->cache_directory == "NULL")
+                    Data::Log::AppendSystemEntry("缓存目录不存在，请填写正确的目录。");
+
+                else
+                {
+                    std::vector<Data::VideoItem> *video_list = Data::GetVideoList();
+                    video_list->clear();
+                    std::vector<std::string> list = Helper::GetTargetFileDirectory(conf->cache_directory.c_str(), "entry.json");
+                    for (const std::string &dir : list)
+                        video_list->emplace_back(dir);
+                }
+                conf->isRefreshDirectory = false;
             }
             // play video
             if (ProcPlay::VideoPlayIsIdel() && conf->isSelectedItem && conf->isSetPlayPending && !(conf->isSetMergePending))
                 if (!ProcPlay::VideoPlayStart(conf->ffplay_path.c_str(), conf->selected_video_path.c_str(), conf->selected_audio_path.c_str()))
+                {
                     Data::Log::AppendSystemEntry("播放失败！未知错误。");
+                    conf->isSelectedItem = false;
+                    conf->isSetPlayPending = false;
+                }
             if (conf->isSelectedItem && conf->isSetPlayPending)
                 if (!ProcPlay::VideoPlayIsAlive())
                 {
-                    Data::Log::AppendSystemEntry("视频播放完毕。\n [SYSTEM LOG] : 如播放失败请在合并后播放。经测试，版本号为7.1.4的Windows版ffplay无法正常播放。\n\n");
+                    Data::Log::AppendSystemEntry("视频播放完毕。\n [SYSTEM LOG] : 如播放失败请在合并后播放。\n\n");
                     conf->isSelectedItem = false;
                     conf->isSetPlayPending = false;
                 }
             // merge video
             if (ProcMerge::VideoMergeIsIdel() && conf->isSelectedItem && conf->isSetMergePending && !(conf->isSetPlayPending))
             {
-                std::string currentItemOutFName = (*(Data::GetVideoList()))[conf->selectedItemOffset].outputFilename;
-                if (!ProcMerge::VideoMergeStart(conf->ffmpeg_path.c_str(), conf->selected_video_path.c_str(), conf->selected_audio_path.c_str(), conf->output_directory.c_str(), currentItemOutFName.c_str()))
-                    Data::Log::AppendSystemEntry("合并失败！未知错误。");
+                if (conf->output_directory.empty() ||
+                    conf->output_directory == "NULL")
+                {
+                    Data::Log::AppendSystemEntry("输出目录不存在，请填写正确的目录！");
+                    conf->isSelectedItem = false;
+                    conf->isSetMergePending = false;
+                }
+                else
+                {
+                    std::string currentItemOutFName = (*(Data::GetVideoList()))[conf->selectedItemOffset].outputFilename;
+                    if (!ProcMerge::VideoMergeStart(conf->ffmpeg_path.c_str(), conf->selected_video_path.c_str(), conf->selected_audio_path.c_str(), conf->output_directory.c_str(), currentItemOutFName.c_str()))
+                    {
+                        Data::Log::AppendSystemEntry("合并失败！未知错误。");
+                        conf->isSelectedItem = false;
+                        conf->isSetMergePending = false;
+                    }
+                }
             }
             if (conf->isSelectedItem && conf->isSetMergePending)
                 if (!ProcMerge::VideoMergeIsAlive())

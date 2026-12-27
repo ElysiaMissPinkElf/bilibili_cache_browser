@@ -9,7 +9,7 @@ Data::MainData::MainData(void)
     :isRefreshDirectory(false), isSelectedItem(false), isSetPlayPending(false), isSetMergePending(false),
     selectedItemOffset(-1),
     ffmpeg_path("ffmpeg"), ffplay_path("ffplay"),
-    cache_directory("“扫描”前务必通过“菜单”修改为合法目录，否则会导致程序崩溃或未定义的行为！"), output_directory("“合并”前务必通过“菜单”修改为合法目录，否则会导致程序崩溃或未定义的行为！"),
+    cache_directory(""), output_directory(""),
     selected_audio_path(""), selected_video_path("")
 {}
 
@@ -65,7 +65,7 @@ bool Data::MainData::ChangeSelectedItem(const char *newAudioPath, const char *ne
 }
 bool Data::MainData::UpdateCacheDirectory(const char *new_dir)
 {
-    if (!Helper::is_directory_writeable(new_dir) && !Helper::is_file_readable(new_dir))
+    if (!Helper::isDirectoryReadable(new_dir))
         return false;
     Data::MainData *main_data = Data::GetMainData();
     std::string tmp_str = new_dir;
@@ -75,7 +75,7 @@ bool Data::MainData::UpdateCacheDirectory(const char *new_dir)
 }
 bool Data::MainData::UpdateOutputDirectory(const char *new_dir)
 {
-    if (!Helper::is_directory_writeable(new_dir) && !Helper::is_file_readable(new_dir))
+    if (!Helper::isDirectoryReadable(new_dir))
         return false;
     Data::MainData *main_data = Data::GetMainData();
     std::string tmp_str = new_dir;
@@ -103,7 +103,7 @@ Data::VideoItem::VideoItem(const std::string &jsonFileDirectory)
     outputFilename("NULL")
 {
     // 检测目录与JSON文件
-    if (!Helper::is_directory_writeable(jsonFileDirectory))
+    if (!Helper::isDirectoryReadable(jsonFileDirectory))
     {
         this->errorInformation = "视频条目目录无法使用！";
         goto fail;

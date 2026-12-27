@@ -48,7 +48,8 @@ std::string AssembleArrayString(const char **source);
 bool CheckDuplicated(const std::vector<std::string> &ori, const std::string tar);
 
 
-bool isFileReadable(const std::string &path);
-bool isDirectoryWriteable(const std::string &path);
+bool isFileReadable_l(const std::string &path);
+bool isDirectoryWriteable_l(const std::string &path);
+bool isDirectoryReadable_l(const std::string &path);
 
 #endif
