@@ -24,7 +24,7 @@ cmake --build build --config Release
 - 通过左上角按钮弹出的窗体都可以自由移动、拉伸。
 ![运行截图](https://github.com/ElysiaMissPinkElf/bilibili_cache_browser/blob/main/screenshot/screenshot.png)
 ### 启动
-- 程序启动时会从当前工作目录下查找、加载"font.ttf"字体文件。也可以通过-f path/to/font设定。如果没有字体会导致汉字显示异常（一串问号）。
+- 程序启动时会从当前工作目录下查找、加载"font.ttf"字体文件（Windows下会前往C盘系统目录查找simsun.ttc）。也可以通过-f path/to/font设定。如果没有字体会导致汉字显示异常（一串问号）。
 - 其它启动参数详情在左上角“关于”->“帮助”中详细列出。也可以使用--help获取。
 ### 使用
 - 通过左上角“菜单”配置ffmpeg和ffplay可执行文件路径，分别用于“合并”和“播放”。如果已位于环境变量可省略。
