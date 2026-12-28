@@ -53,6 +53,7 @@ const char *cli[] =
     */
     const std::string cli_sstr = Utility::CstringArrayToStdstringWithSpace(cli);
     Data::Log::AppendSystemEntry("合并命令：" + cli_sstr);
+    printf("%s\n", cli_sstr.c_str());
 
     const int subprocess_flags = subprocess_option_search_user_path | subprocess_option_inherit_environment;
 

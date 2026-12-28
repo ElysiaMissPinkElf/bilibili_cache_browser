@@ -60,6 +60,7 @@ bool ProcPlay::VideoPlayStart(const char *const tool_path, const char *const pat
     };
     const std::string cli_sstr = Utility::CstringArrayToStdstringWithSpace(cli);
     Data::Log::AppendSystemEntry("播放命令：" + cli_sstr);
+    printf("%s\n", cli_sstr.c_str());
 
     const int subprocess_flags = subprocess_option_search_user_path | subprocess_option_inherit_environment;
 

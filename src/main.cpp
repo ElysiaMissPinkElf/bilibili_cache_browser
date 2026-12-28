@@ -13,7 +13,7 @@
 #include "helper_functions.hpp"
 #include <vector>
 
-// 切换Windows控制台代码页为65001以正确显示UTF8汉字
+// 切换Windows控制台代码页以正确显示UTF8汉字
 #ifdef __WIN32
 #include <windows.h>
 #endif
@@ -21,17 +21,21 @@
 // Main code
 int main(int argc, char **argv)
 {
-    // 切换Windows控制台代码页为65001以正确显示UTF8汉字
+    // 默认载入的字体文件，可被-f选项覆盖。
+    const char *defaultFont = "font.ttf";
+    // 切换Windows控制台代码页以正确显示UTF8汉字
 #ifdef __WIN32
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
+    // 给Windows用户默认的字体文件
+    defaultFont = "C:\\Windows\\Fonts\\simsun.ttc";
 #endif
 
     // 初始化并获取数据。
     My_UI::UI ui { Data::GetMainData(),Data::GetLogRecord(),Data::GetVideoList() };
 
     // 解析传入参数
-    Helper::CliConfigs cliConfigs { 800,450,"./font.ttf" };
+    Helper::CliConfigs cliConfigs { 800,450,defaultFont };
     if (Helper::ParseCliArguments(cliConfigs, Data::GetMainData(), argc, argv))
         return 0;
 
@@ -125,7 +129,7 @@ int main(int argc, char **argv)
     // ImGui Cleanup
     imguiInit.Cleanup();
 
-    printf("My Cleanup\n");
+    printf("END\n");
 
     return 0;
 }
